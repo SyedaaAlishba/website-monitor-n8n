@@ -1,0 +1,289 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        64
+      ],
+      "id": "375c6567-516e-496a-a7c3-e5558ffa5f0c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "={{$json[\"Website URL\"]}}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"User-Agent\": \"Mozilla/5.0\",\n  \"Accept\": \"text/html\",\n  \"Accept-Language\": \"en-US,en;q=0.9\"\n}",
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        352,
+        64
+      ],
+      "id": "ebacc301-7bd0-4e35-b403-d656eff5705f",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4a633497-5731-47d0-9e22-6b1b69ffbeb0",
+              "leftValue": "={{ $json[\"statusCodeNum\"] }}",
+              "rightValue": "=500",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "34490382-58a4-4163-a9b2-cfa9fed6b1bc",
+              "leftValue": "={{ $json[\"statusCodeNum\"] }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": "={{ true }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        64
+      ],
+      "id": "42bc9760-13fd-4829-9dbe-63dfd468ee28",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "alishbasyeda057@gmail.com",
+        "toEmail": "={{ $('Get row(s) in sheet').item.json[\"Email Address\"] }}",
+        "subject": "⚠️ Site Down Alert:",
+        "emailFormat": "=text",
+        "text": "=Hi {{ $('Get row(s) in sheet').item.json[\"Full Name\"] }},\n\nWe detected that your website {{ $('Get row(s) in sheet').item.json[\"Website Name\"] }}\n({{ $('Get row(s) in sheet').item.json[\"Website URL\"] }}) appears to be currently offline.\n\nOur monitoring system checks your website every 1 hour. If the site remains unavailable, you may receive additional alerts until it becomes available again.\n\nDetection Time: {{$now}}\n\nWe will continue monitoring your website and notify you once it is back online.\n\nRegards,\nAutonomous SaaS Monitoring System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        -48
+      ],
+      "id": "4c4736e0-78ab-46aa-94dd-0d83109e474d",
+      "name": "Send an Email",
+      "webhookId": "a4c1e891-60cf-435d-a0f0-a09efb4356c0",
+      "credentials": {
+        "smtp": {
+          "id": "9jSrMjhgr4GuZApe",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1RyfWKzXB7b2CS9NIB32qKpA1rXkuwthX5g7U3WLmw4Y/edit?resourcekey=&gid=949820003#gid=949820003",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Form responses 1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        64
+      ],
+      "id": "8586f698-c061-4e73-9c96-c18ef93d3024",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "N5T7qX1wAUadQi6f",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3de0a2c4-8ee7-43fd-a220-d6e912317f5f",
+              "name": "=statusCodeNum",
+              "value": "={{ Number($json[\"statusCode\"]) || Number($json[\"error\"]?.code) || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "1c86914d-4284-4add-99cc-f3a2519b714c",
+              "name": "=body",
+              "value": "={{ $json[\"body\"] || $json[\"error\"]?.message || \"Connection failed\" }}",
+              "type": "string"
+            },
+            {
+              "id": "aabe9bd8-cf6e-4d30-a3f9-81483f0a82cb",
+              "name": "=error_message",
+              "value": "={{ $json[\"error\"]?.message || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "01fc2e9b-bf88-49ee-801b-fff7e6a4a8b8",
+              "name": "branch_type",
+              "value": "={{ $json[\"statusCode\"] ? \"success\" : \"error\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        64
+      ],
+      "id": "c1b3cf0b-3230-4192-99a3-dcddcfe4f9fa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        528,
+        64
+      ],
+      "id": "c77f1e6f-36b8-4d3b-a41e-0aa219bd5a18",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c570c95d-2483-4ab5-bb0c-c15c84df1a90",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "74ef461a9d91bbbafc6f691326bf74afe614453af1c5a4ec7757a17613b27ac6"
+  },
+  "id": "2AUTwRFDJIuPKtnq",
+  "tags": []
+}
